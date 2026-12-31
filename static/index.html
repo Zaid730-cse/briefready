@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BriefReady</title>
+<link rel="icon" href="/static/review.svg">
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<script>
+if (location.protocol === "file:") document.write('<p style="background:#fbe4e4;color:#9c2b2b;padding:16px;font:16px system-ui">This file cannot run by itself. Start the app with start.bat (Windows) or start.command (Mac), then use the page that opens.</p>');
+</script>
+<nav>
+  <a class="logo" href="#top"><img src="/static/review.svg" alt="" width="32" height="32">BriefReady</a>
+  <div class="nav-actions">
+    <button id="theme" class="switch" type="button" role="switch" aria-checked="false"><span class="knob"></span>Dark</button>
+    <button id="motion" class="switch" type="button" role="switch" aria-checked="true"><span class="knob"></span>Motion</button>
+    <span id="who" class="who" hidden></span>
+    <button id="loginBtn" class="quiet small" type="button">Log in</button>
+    <button id="signupBtn" class="small" type="button">Create account</button>
+    <button id="logoutBtn" class="quiet small" type="button" hidden>Log out</button>
+    <button id="newBrief" class="small" type="button">New brief</button>
+  </div>
+</nav>
+<header class="hero" id="top">
+  <div class="blob b1" aria-hidden="true"></div><div class="blob b2" aria-hidden="true"></div>
+  <div class="hero-in">
+    <div>
+      <p class="kicker">By Team Atomizers</p>
+      <h1>From vague to <span class="grad">crystal clear</span></h1>
+      <p class="lead">Paste a client's message. See what is confirmed, what is unclear and what is missing.</p>
+      <button id="startBtn" class="cta" type="button">Start a brief →</button>
+    </div>
+    <img id="heroArt" src="/static/hero.svg" alt="A vague chat message turning into a checked brief" width="420" height="300">
+  </div>
+</header>
+<main>
+  <div class="steps">
+    <button type="button" data-step="request"><img src="/static/paste.svg" alt="" width="56" height="56"><b>1. Paste</b><span>Add the request</span></button>
+    <button type="button" data-step="review"><img src="/static/review.svg" alt="" width="56" height="56"><b>2. Review</b><span>See the gaps</span></button>
+    <button type="button" data-step="reply"><img src="/static/send.svg" alt="" width="56" height="56"><b>3. Agree</b><span>Ask and update</span></button>
+  </div>
+
+  <section class="card" id="start">
+    <h2>Client's request</h2>
+    <div class="chips" aria-label="Examples">
+      <button type="button" class="chip" data-example="0">⚡ Vague website</button>
+      <button type="button" class="chip" data-example="1">🛒 Online shop</button>
+      <button type="button" class="chip" data-example="2">📱 Booking app</button>
+    </div>
+    <label for="request">Paste the request. Remove passwords and personal details first.</label>
+    <textarea id="request" rows="5" maxlength="8000" placeholder="Build a modern website quickly"></textarea>
+    <div class="row between"><span id="count" class="note">0 / 8000</span><span class="note">Ctrl or ⌘ + Enter to review</span></div>
+    <p id="aiNote" class="note" hidden>The text is sent to an external AI service for analysis.</p>
+    <div class="row"><button id="review" type="button">✨ Review</button><button id="clear" class="quiet" type="button">Clear</button></div>
+    <p id="error" role="alert"></p>
+  </section>
+
+  <div id="results" hidden>
+    <section class="card score">
+      <div class="meter"><svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="50"/><circle id="ring" cx="60" cy="60" r="50" pathLength="100"/></svg><b id="percent">0%</b></div>
+      <div class="grow">
+        <h2>Brief readiness</h2>
+        <p id="scoreText" role="status"></p>
+        <div class="stats" aria-label="Filter points">
+          <button type="button" class="stat Confirmed" data-filter="Confirmed" aria-pressed="false"><b></b>Confirmed</button>
+          <button type="button" class="stat Unclear" data-filter="Unclear" aria-pressed="false"><b></b>Unclear</button>
+          <button type="button" class="stat Missing" data-filter="Missing" aria-pressed="false"><b></b>Missing</button>
+        </div>
+      </div>
+    </section>
+
+    <div class="tabs" role="tablist">
+      <button type="button" role="tab" id="t-review" data-tab="review" aria-controls="p-review">🔍 Review</button>
+      <button type="button" role="tab" id="t-brief" data-tab="brief" aria-controls="p-brief">📝 Brief</button>
+      <button type="button" role="tab" id="t-questions" data-tab="questions" aria-controls="p-questions">❓ Questions</button>
+      <button type="button" role="tab" id="t-reply" data-tab="reply" aria-controls="p-reply">💬 Reply</button>
+    </div>
+
+    <section class="card panel" role="tabpanel" id="p-review" aria-labelledby="t-review">
+      <p class="note">Select a point to find its words. A real quote can still be misread, so check each one.</p>
+      <div id="source" class="source"></div>
+      <p id="vague" class="note"></p>
+      <ul id="points"></ul>
+    </section>
+
+    <section class="card panel" role="tabpanel" id="p-brief" aria-labelledby="t-brief">
+      <h2>Edit the brief</h2>
+      <div id="brief"></div>
+      <h3>Deliverables checklist <span id="progress" class="note"></span></h3>
+      <ul id="checklist"></ul>
+      <div class="row"><button id="addItem" class="quiet" type="button">＋ Add item</button></div>
+      <div class="row"><button id="copyBrief" type="button">📋 Copy brief</button><button id="download" class="quiet" type="button">⬇ Download</button><button id="print" class="quiet" type="button">🖨 Print</button></div>
+    </section>
+
+    <section class="card panel" role="tabpanel" id="p-questions" aria-labelledby="t-questions">
+      <h2>Questions for the client</h2>
+      <ol id="questions"></ol>
+      <div class="row"><button id="copyQuestions" type="button">📋 Copy all questions</button></div>
+    </section>
+
+    <section class="card panel" role="tabpanel" id="p-reply" aria-labelledby="t-reply">
+      <h2>Client's reply</h2>
+      <label for="reply">Paste the reply. Numbered answers match the numbered questions.</label>
+      <textarea id="reply" rows="5" maxlength="8000" placeholder="1. Home and Contact pages&#10;2. Contact form"></textarea>
+      <div class="row"><button id="check" type="button">🔄 Find updates</button></div>
+      <div id="updates"></div>
+    </section>
+  </div>
+  <div id="burst" aria-hidden="true"></div>
+  <p id="toast" role="status"></p>
+</main>
+<dialog id="authBox" aria-labelledby="authTitle">
+  <form id="authForm" novalidate>
+    <div class="row between"><h2 id="authTitle">Log in</h2><button id="authClose" class="quiet small" type="button" aria-label="Close">✕</button></div>
+    <div id="nameField"><label for="name">Name</label><input type="text" id="name" autocomplete="name" maxlength="60"></div>
+    <label for="email">Email</label><input type="email" id="email" autocomplete="email" maxlength="254">
+    <label for="password">Password</label><input type="password" id="password" maxlength="128">
+    <label class="show"><input type="checkbox" id="showPassword"> Show password</label>
+    <p id="authError" role="alert"></p>
+    <button id="authSubmit" type="submit">Log in</button>
+    <p class="note"><span id="switchText"></span> <button id="authSwitch" class="link" type="button"></button></p>
+  </form>
+</dialog>
+<footer>Your request text and briefs are never saved. Reloading the page clears your brief.</footer>
+<script src="/static/app.js"></script>
+</body>
+</html>
